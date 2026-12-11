@@ -31,4 +31,5 @@ jobs:
           if test -f Cargo.toml && git diff --name-only origin/main HEAD | grep -Eqv '^(docs/|README[.]md$|LICENSE$|[.]forgejo/|[.]zed/|[.]planning/)'; then
             cargo fmt --all -- --check
             cargo clippy --workspace --all-targets -- -D warnings
+            cargo test --workspace --locked
           fi

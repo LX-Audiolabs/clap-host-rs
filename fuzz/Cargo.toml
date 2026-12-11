@@ -1,0 +1,22 @@
+[package]
+name = "clap-host-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+clap-host-core = { path = "../crates/clap-host-core" }
+
+[[bin]]
+name = "midi_events"
+path = "fuzz_targets/midi_events.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]
+members = ["."]

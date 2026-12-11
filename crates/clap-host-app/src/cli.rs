@@ -54,6 +54,23 @@ pub fn parse_args() -> Args {
     let mut i = 0;
     while i < argv.len() {
         match argv[i].as_str() {
+            "--version" | "-V" => {
+                let version = clap_host_core::clap_sys::version::CLAP_VERSION;
+                println!(
+                    "clap-host-rs {} (CLAP {}.{}.{})",
+                    env!("CARGO_PKG_VERSION"),
+                    version.major,
+                    version.minor,
+                    version.revision
+                );
+                std::process::exit(0);
+            }
+            "--help" | "-h" => {
+                println!(
+                    "{USAGE}\n\n--version, -V    Show application and CLAP versions\n--help, -h       Show this help"
+                );
+                std::process::exit(0);
+            }
             "--plugin" => {
                 i += 1;
                 a.plugin_path = argv.get(i).cloned();

@@ -541,7 +541,7 @@ dependencies = [
  "regex",
  "rustc-hash 2.1.3",
  "shlex 2.0.1",
- "syn 3.0.10",
+ "syn 2.0.119",
 ]
 
 [[package]]
@@ -774,7 +774,7 @@ dependencies = [
 
 [[package]]
 name = "clap-host-app"
-version = "0.2.2"
+version = "0.3.0"
 dependencies = [
  "clap-host-core",
  "midir",
@@ -787,7 +787,7 @@ dependencies = [
 
 [[package]]
 name = "clap-host-core"
-version = "0.2.2"
+version = "0.3.0"
 dependencies = [
  "clap-sys",
  "cpal",
@@ -800,9 +800,9 @@ dependencies = [
 
 [[package]]
 name = "clap-sys"
-version = "0.5.0"
+version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a76abbdb2907f6fd97fb6bc0b7be96b77d328f2dd9669d1075cc03369ed22154"
+checksum = "8506185e2773e968286c74ba5460a278e4c4604a224aef4d2a595383efd7d7c5"
 
 [[package]]
 name = "clipboard-win"
@@ -4197,9 +4197,9 @@ dependencies = [
 
 [[package]]
 name = "serde_json"
-version = "1.0.154"
+version = "1.0.157"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6"
+checksum = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
 dependencies = [
  "itoa",
  "memchr",

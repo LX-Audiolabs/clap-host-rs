@@ -732,8 +732,12 @@ mod tests {
         if let Ok(mut slot) = PUMP_THREAD.lock() {
             *slot = Some(std::thread::current().id());
         }
-        std::thread::sleep(Duration::from_millis(60));
-        pump_main_thread(&plugin);
+        // Allow the tick thread to be scheduled under build/CI load.
+        let deadline = Instant::now() + Duration::from_secs(2);
+        while TIMER_FIRES.load(Ordering::Relaxed) == 0 && Instant::now() < deadline {
+            std::thread::sleep(Duration::from_millis(5));
+            pump_main_thread(&plugin);
+        }
 
         assert!(
             TIMER_FIRES.load(Ordering::Relaxed) > 0,

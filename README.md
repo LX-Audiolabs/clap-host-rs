@@ -2,10 +2,19 @@
 
 Standalone CLAP host in Rust: load a `.clap`/`.dll` plugin, drive it with MIDI, and output audio — via CLI or a small Slint GUI.
 
-Status: pre-alpha. One plugin per process; no plugin graph yet. The
-implementation plan and GUI follow-ups in `planning/` are fully implemented
-(see the "Umsetzungsstand" section at the top of each plan); deferred items
-are listed under Follow-ups below.
+Status: pre-alpha. One plugin per process; no plugin graph yet. Releases are
+distributed through GitHub and the local Forgejo instance, not crates.io.
+Both crates share the version in the workspace manifest.
+
+See [CHANGELOG.md](CHANGELOG.md) for version history,
+[RELEASING.md](RELEASING.md) for release and verification commands, and
+[CONTRIBUTING.md](CONTRIBUTING.md) for development guidance.
+The latest local verification results and remaining release gaps are recorded
+in [RELEASE-CHECKS.md](RELEASE-CHECKS.md).
+
+Requires Rust 1.95 or newer. The host uses `clap-sys 0.6` (CLAP 1.2.10).
+CLAP 1.x plugins negotiate optional functionality through extensions;
+a newer plugin revision alone does not require matching host bindings.
 
 ## Quickstart
 
@@ -22,7 +31,7 @@ the list, Enter or q to quit.
 
 ```bash
 cargo build --workspace
-cargo test  --workspace
+cargo test  --workspace --locked
 cargo clippy --workspace --all-targets -- -D warnings
 ```
 
@@ -83,6 +92,8 @@ clap-host-rs [ --pick | --scan | --plugin <path.clap> [--id <clap-id>]
   device/backend defaults (the buffer-size falls back to the backend default
   if the backend rejects a fixed size).
 - `--gui` — open the Slint window instead of blocking on the console.
+- `--version` / `-V` — print application and CLAP binding versions without opening devices.
+- `--help` / `-h` — print CLI usage.
 
 `--scan`, `--list-midi` and `--list-devices` are valid standalone queries
 without `--plugin`.
@@ -135,8 +146,8 @@ Two crates:
 
 Known gaps, roughly ordered by usefulness:
 
-- Transport/timeline (`clap_transport`) — the engine currently passes a null
-  transport.
+- The core supports timed processing with transport and event offsets through
+  `Engine::process_timed`; the standalone app does not expose a timeline editor.
 - Multi-plugin graph with connections — the session owns exactly one plugin.
 - Symlink-cycle guard in the scanner (Windows junctions can loop).
 - Preset browser in the GUI (listing/browsing factory presets is still

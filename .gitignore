@@ -4,3 +4,6 @@
 .worktrees/
 .planning/
 docs/
+/fuzz/target/
+/fuzz/corpus/
+/fuzz/artifacts/

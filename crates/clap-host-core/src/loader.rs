@@ -31,6 +31,17 @@ use crate::events::{
 
 type GetFactoryFn = unsafe extern "C" fn(*const c_char) -> *const c_void;
 
+fn check_clap_version(version: clap_sys::version::clap_version) -> Result<(), String> {
+    if clap_sys::version::clap_version_is_compatible(version) {
+        Ok(())
+    } else {
+        Err(format!(
+            "incompatible CLAP version {}.{}.{}",
+            version.major, version.minor, version.revision
+        ))
+    }
+}
+
 pub struct Loader {
     _lib: libloading::Library,
     factory: *const clap_plugin_factory,
@@ -49,6 +60,8 @@ impl Loader {
         let sym: libloading::Symbol<*const clap_plugin_entry> =
             unsafe { lib.get(b"clap_entry\0") }.map_err(|e| format!("clap_entry symbol: {e}"))?;
         let entry = unsafe { &**sym };
+
+        check_clap_version(entry.clap_version)?;
 
         let init = entry.init.ok_or("entry.init is null")?;
         let get_factory = entry.get_factory.ok_or("entry.get_factory is null")?;
@@ -117,6 +130,7 @@ impl Loader {
             {
                 continue;
             }
+            check_clap_version(desc.clap_version)?;
             let p = unsafe { create_fn(self.factory, host, desc.id) };
             if !p.is_null() {
                 return Ok(p);
@@ -327,3 +341,34 @@ pub fn param_text(plugin: *const clap_plugin, id: clap_id, value: f64) -> String
 #[derive(Copy, Clone)]
 pub struct PluginPtr(pub *const clap_plugin);
 unsafe impl Send for PluginPtr {}
+
+#[cfg(test)]
+mod version_tests {
+    use super::*;
+    use clap_sys::version::clap_version;
+
+    #[test]
+    fn rejects_pre_stable_clap_versions() {
+        let error = check_clap_version(clap_version {
+            major: 0,
+            minor: 9,
+            revision: 0,
+        })
+        .unwrap_err();
+        assert!(error.contains("0.9.0"));
+    }
+
+    #[test]
+    fn accepts_older_and_newer_stable_revisions() {
+        for revision in [0, 2, 10, 11, 99] {
+            assert!(
+                check_clap_version(clap_version {
+                    major: 1,
+                    minor: 2,
+                    revision
+                })
+                .is_ok()
+            );
+        }
+    }
+}
